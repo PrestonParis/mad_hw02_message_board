@@ -61,26 +61,7 @@ class _BoardScreenState extends State<BoardScreen> {
   }
 
   Future<void> _edit(Message m) async {
-    final controller = TextEditingController(text: m.text);
-    final newText = await showDialog<String>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: const Text('Edit message'),
-        content: TextField(
-          key: const Key('edit-field'),
-          controller: controller,
-          maxLines: 4,
-          minLines: 1,
-          maxLength: Message.maxLength,
-          autofocus: true,
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancel')),
-          FilledButton(key: const Key('edit-save'), onPressed: () => Navigator.pop(c, controller.text), child: const Text('Save')),
-        ],
-      ),
-    );
-    controller.dispose();
+    final newText = await showDialog<String>(context: context, builder: (_) => _EditDialog(initial: m.text));
     if (newText == null || newText.trim() == m.text) return;
     final err = Message.validate(newText);
     if (err != null) {
@@ -146,18 +127,25 @@ class _BoardScreenState extends State<BoardScreen> {
                   ),
                 );
               }
+              // reverse: true anchors the list at the bottom like a chat, so
+              // the newest message is always visible (and built) even when
+              // the keyboard is open. Order on screen is still oldest -> newest.
               return ListView.builder(
                 key: const Key('board-list'),
                 controller: _scroll,
+                reverse: true,
                 padding: const EdgeInsets.symmetric(vertical: 8),
                 itemCount: messages.length,
-                itemBuilder: (context, i) => _MessageTile(
-                  key: ValueKey(messages[i].id),
-                  message: messages[i],
-                  mine: messages[i].authorUid == widget.user.uid,
-                  onEdit: () => _edit(messages[i]),
-                  onDelete: () => _delete(messages[i]),
-                ),
+                itemBuilder: (context, i) {
+                  final m = messages[messages.length - 1 - i];
+                  return _MessageTile(
+                    key: ValueKey(m.id),
+                    message: m,
+                    mine: m.authorUid == widget.user.uid,
+                    onEdit: () => _edit(m),
+                    onDelete: () => _delete(m),
+                  );
+                },
               );
             },
           ),
@@ -239,4 +227,41 @@ class _MessageTile extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Owns its TextEditingController so the controller is disposed only after
+/// the dialog's closing animation finishes (disposing it right after
+/// showDialog returns crashes the still-animating TextField).
+class _EditDialog extends StatefulWidget {
+  const _EditDialog({required this.initial});
+  final String initial;
+  @override
+  State<_EditDialog> createState() => _EditDialogState();
+}
+
+class _EditDialogState extends State<_EditDialog> {
+  late final TextEditingController _c = TextEditingController(text: widget.initial);
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Edit message'),
+        content: TextField(
+          key: const Key('edit-field'),
+          controller: _c,
+          maxLines: 4,
+          minLines: 1,
+          maxLength: Message.maxLength,
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancel')),
+          FilledButton(key: const Key('edit-save'), onPressed: () => Navigator.pop(context, _c.text), child: const Text('Save')),
+        ],
+      );
 }
