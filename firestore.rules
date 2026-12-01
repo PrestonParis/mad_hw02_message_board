@@ -1,0 +1,65 @@
+rules_version = '2';
+// HW02 Message Board rules.
+//   users/{uid}      private record: only its owner reads/writes it.
+//   messages/{id}    public board: any signed-in user reads; only the
+//                    author creates/updates/deletes their own message.
+// The client UI hides edit/delete on other people's posts, but THESE rules
+// are what actually block the write.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+
+    // ---- Private user record (exactly the five required fields) ----
+    match /users/{uid} {
+      allow read: if signedIn() && request.auth.uid == uid;
+
+      allow create: if signedIn() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['uid', 'firstName', 'lastName', 'role', 'registrationDateTime'])
+        && request.resource.data.keys().hasAll(['uid', 'firstName', 'lastName', 'role', 'registrationDateTime'])
+        && request.resource.data.uid == uid
+        && validName(request.resource.data.firstName)
+        && validName(request.resource.data.lastName)
+        && request.resource.data.role in ['student', 'instructor', 'guest']
+        && request.resource.data.registrationDateTime == request.time;
+
+      // Names can be corrected later; uid, role and registration time cannot.
+      allow update: if signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['firstName', 'lastName'])
+        && validName(request.resource.data.firstName)
+        && validName(request.resource.data.lastName);
+
+      allow delete: if false;
+
+      // Optional private prefs (not used by the app; owner only).
+      match /prefs/{doc} {
+        allow read, write: if signedIn() && request.auth.uid == uid;
+      }
+    }
+
+    // ---- Public message board ----
+    match /messages/{msgId} {
+      allow read: if signedIn();
+
+      allow create: if signedIn()
+        && request.resource.data.keys().hasOnly(['text', 'authorUid', 'authorName', 'createdAt'])
+        && request.resource.data.authorUid == request.auth.uid
+        && validText(request.resource.data.text)
+        && request.resource.data.authorName is string
+        && request.resource.data.authorName.size() <= 81
+        && request.resource.data.createdAt == request.time;
+
+      // Owner may change only the text (and stamp editedAt).
+      allow update: if signedIn()
+        && resource.data.authorUid == request.auth.uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['text', 'editedAt'])
+        && validText(request.resource.data.text)
+        && request.resource.data.editedAt == request.time;
+
+      allow delete: if signedIn() && resource.data.authorUid == request.auth.uid;
+    }
+
+    function validName(n) { return n is string && n.size() > 0 && n.size() <= 40; }
+    function validText(t) { return t is string && t.size() > 0 && t.size() <= 500; }
+  }
+}
