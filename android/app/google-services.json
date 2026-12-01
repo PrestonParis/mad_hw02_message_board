@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "458201505093",
+    "project_id": "mad-hw02-board",
+    "storage_bucket": "mad-hw02-board.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:458201505093:android:121278c567c9a2a45a722c",
+        "android_client_info": {
+          "package_name": "edu.gsu.pparis.hw02_message_board"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCu7uV-wTXIiFcbEwOvekJqMkdvOe-j4G8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
