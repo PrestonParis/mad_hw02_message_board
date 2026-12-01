@@ -22,6 +22,8 @@
 | 12 | – | Signed-out read, cross-uid edit/delete, forged create (REST, production) | 403 PERMISSION_DENIED from rules | All 6 denied; 2 controls allowed | PASS | production_denials.md |
 | 13 | A | Force-stop and relaunch the app | Still signed in (authStateChanges), board restored | Board shown with both messages | PASS | R15 |
 | 14 | A | Sign out | Back to login; board not reachable | "Welcome back" login screen | PASS | R16 |
+| 15 | B | Airplane mode on, post "Posted while offline" | No silent duplicate; user can retry | Post button showed a spinner while the transaction waited; nothing reached production. After reconnecting, the button re-enabled with the text kept (the failure snackbar was not captured) | PASS (documented behavior) | R17, R18 |
+| 16 | B | Tap Post again online (same draft id) | Exactly one message | 1 copy of "Posted while offline" in production | PASS | R19 |
 
 No failures in this run. Two app bugs were found and fixed *before* this release build, during emulator testing:
 1. The newest post rendered off-screen when the keyboard was open.
