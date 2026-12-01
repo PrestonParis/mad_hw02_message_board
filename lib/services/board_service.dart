@@ -16,8 +16,10 @@ class BoardService {
   String newDraftId() => _messages.doc().id;
 
   /// READ (live): the whole board, oldest first, re-emitted on every change.
-  /// Pending writes are included, so a new post shows immediately as
-  /// "Sending…" until the server timestamp arrives.
+  /// Posts are created in a transaction, which is never applied locally, so a
+  /// new post appears once the server confirms it (verified offline: nothing
+  /// shows until reconnect). "Sending…" only appears for a document whose
+  /// server timestamp is still pending, e.g. a write from another client.
   Stream<List<Message>> messageBoard() => _messages
       .orderBy('createdAt')
       .snapshots(includeMetadataChanges: true)
