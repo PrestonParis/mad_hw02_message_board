@@ -1,0 +1,21 @@
+{
+  "name": "projects/mad-hw02-board/databases/(default)/documents/users/6lXkzzUJMiXazyXovb2jNoN1Dms2",
+  "fields": {
+    "lastName": {
+      "stringValue": "Release"
+    },
+    "uid": {
+      "stringValue": "6lXkzzUJMiXazyXovb2jNoN1Dms2"
+    },
+    "role": {
+      "stringValue": "student"
+    },
+    "firstName": {
+      "stringValue": "Ada"
+    },
+    "registrationDateTime": {
+      "timestampValue": "2026-12-01T19:27:08.509Z"
+    }
+  },
+  "createTime": "2026-12-01T19:27:08.611887Z"
+}
