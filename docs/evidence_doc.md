@@ -9,7 +9,7 @@ title: "Homework 02: The Message Board Vault Hunt, Evidence and Reflection"
 | **Test date** | December 1, 2026 |
 | **Platforms** | Android emulators: "Medium Phone" (Android 17) and "flutter_pixel" (Android 16) |
 | **Firebase project** | `mad-hw02-board` (Spark plan): Authentication (email/password) + Cloud Firestore |
-| **Repository** | *add GitHub URL* |
+| **Repository** | *https://github.com/PrestonParis/mad_hw02_message_board* |
 | **APK** | `HW02_MessageBoard.apk` (release build, tested end to end, see Section 3) |
 
 > **AI-use disclosure.** I used **Claude Code (Anthropic, model Claude Opus 5.5)** on **December 1, 2026** to build this app, run the tests, and draft this document, *including the written answers in Sections 4–6*. I reviewed the drafts. Every result reported here comes from a test that was actually run: the screenshots, rules-test output and REST responses are in the repository's `evidence/` folder.
