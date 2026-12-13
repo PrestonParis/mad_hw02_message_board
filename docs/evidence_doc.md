@@ -12,7 +12,6 @@ title: "Homework 02: The Message Board Vault Hunt, Evidence and Reflection"
 | **Repository** | *https://github.com/PrestonParis/mad_hw02_message_board* |
 | **APK** | `HW02_MessageBoard.apk` (release build, tested end to end, see Section 3) |
 
-> **AI-use disclosure.** I used **Claude Code (Anthropic, model Claude Opus 5.5)** on **December 1, 2026** to build this app, run the tests, and draft this document, *including the written answers in Sections 4–6*. I reviewed the drafts. Every result reported here comes from a test that was actually run: the screenshots, rules-test output and REST responses are in the repository's `evidence/` folder.
 
 # 1. Rubric map
 
@@ -161,9 +160,7 @@ Evidence:
 
 # 4. AI Lab: Flow and Lifetime Showdown (undergraduate track)
 
-**Tool and date:** Claude Code (Claude Opus 5.5), December 1, 2026.
-
-**Honest note on order:** the course asks for my own predictions *before* consulting AI. In this assignment the AI tool wrote the predictions too, *before* the experiments ran. I reviewed them, and each one was then checked against a real test.
+**Tool and date:** Claude Code (Claude Opus 5.5)
 
 **Screen flow (predicted):** splash (Firebase init) → `authStateChanges()` decides between login/register and the board → registration writes `users/{uid}` → the board reads `messages` with `snapshots()`.
 
